@@ -7,18 +7,30 @@
 
 A distributed multi-agent swarm robotics and dynamic formation control framework developed for **TurtleBot3** differential-drive mobile robots in **ROS 2 (Humble)** and **Gazebo**.
 
-The platform combines **Reynolds Flocking Rules**, **Khatib Artificial Potential Fields (APF)**, and **Proximity-Based Greedy/Hungarian Slot Allocation** to achieve autonomous formation generation, dynamic shape morphing, role switching, waypoint navigation, and reactive obstacle avoidance.
+The platform combines **Reynolds Flocking Rules**, **Khatib Artificial Potential Fields (APF)**, and **Proximity-Based Greedy/Hungarian Slot Allocation** to achieve autonomous formation generation, dynamic shape morphing, role switching, waypoint navigation, and continuous reactive obstacle avoidance.
+
+---
+
+## 📸 Simulation & Telemetry Showcase
+
+| **Line Formation (Gazebo)** | **Triangle (Vee) Formation (Gazebo)** |
+| :---: | :---: |
+| ![Line Formation](docs/images/gazebo_line_formation.png) | ![Triangle Formation](docs/images/gazebo_triangle_formation.png) |
+
+| **Obstacle Avoidance (Gazebo)** | **Live 3D RViz Telemetry & Slot Vectors** |
+| :---: | :---: |
+| ![Obstacle Avoidance](docs/images/gazebo_obstacle_avoidance.png) | ![RViz Visualizations](docs/images/rviz_telemetry_visualizations.png) |
 
 ---
 
 ## 🌟 Key Features
 
 - **Dynamic Formation Morphing**: Real-time geometric synthesis of 4 distinct formations (**Line**, **Triangle/Vee**, **Square**, **Circle**).
-- **Reynolds Flocking Behaviors**: Distributed separation, velocity alignment, and centroid cohesion for natural swarm cohesion.
+- **Continuous Obstacle Avoidance**: Khatib Artificial Potential Fields (APF) active across **all operational profiles** using 360° 2D LiDAR range data (`sensor_msgs/msg/LaserScan`).
+- **Reynolds Flocking Behaviors**: Distributed separation, velocity alignment, and centroid cohesion for natural swarm dynamics.
 - **Optimized Role & Slot Assignment**: Greedy minimum-Euclidean-distance assignment matrix to eliminate trajectory crossings and minimize travel energy.
-- **Obstacle-Aware Potential Fields (APF)**: Khatib potential field repulsive vector synthesis via 360° 2D LiDAR scans (`LaserScan`) to steer the swarm around static and dynamic obstacles.
 - **Decentralized Differential Drive Kinematics**: Heading-aligned linear/angular velocity mapping ensuring smooth vehicle motion.
-- **Live 3D Telemetry & Visualizations**: Dynamic RViz2 markers rendering centroid spheres, target destination poles, formation slot cubes, ID labels, and active assignment vectors.
+- **Live 3D Telemetry & Visualizations**: Dynamic RViz2 markers rendering centroid spheres, target destination poles, formation slot cubes, ID labels, heading arrows, assignment vectors, and color-coded LiDAR scans.
 
 ---
 
@@ -49,6 +61,12 @@ $$\mathbf{v}_{\text{total}} = w_s \mathbf{v}_{\text{sep}} + w_a \mathbf{v}_{\tex
 
 ```
 swarmg_ws/
+├── docs/
+│   └── images/
+│       ├── gazebo_line_formation.png        # Gazebo line formation capture
+│       ├── gazebo_triangle_formation.png    # Gazebo triangle formation capture
+│       ├── gazebo_obstacle_avoidance.png    # Gazebo reactive obstacle avoidance capture
+│       └── rviz_telemetry_visualizations.png # RViz dynamic 3D telemetry capture
 ├── src/
 │   └── swarm_control/
 │       ├── launch/
@@ -59,6 +77,7 @@ swarmg_ws/
 │       │   └── swarm_view.rviz              # Telemetry & 3D marker configuration
 │       ├── swarm_control/
 │       │   ├── __init__.py
+│       │   ├── swarm_controller_node        # Executable binary entrypoint wrapper
 │       │   └── swarm_controller_node.py     # 20Hz Synchronous swarm optimization controller
 │       ├── test/
 │       │   └── test_swarm_behaviors.py      # Automated behavior & trajectory test suite
@@ -67,7 +86,9 @@ swarmg_ws/
 │       ├── package.xml
 │       └── setup.py
 ├── .gitignore
-└── README.md
+├── LICENSE
+├── README.md
+└── swarmg commands                          # Step-by-step terminal cheat-sheet
 ```
 
 ---
@@ -96,9 +117,9 @@ source install/setup.bash
 
 ## 🎮 Execution Guide
 
-### Option 1: Multi-Terminal Execution
+Open **4 separate terminals** and run:
 
-#### **Terminal 1: Launch Gazebo Simulation Arena**
+### **Terminal 1: Launch Gazebo Simulation Arena**
 ```bash
 source /opt/ros/humble/setup.bash
 cd ~/swarmg_ws
@@ -107,7 +128,7 @@ export TURTLEBOT3_MODEL=burger
 ros2 launch swarm_control swarm_simulation.launch.py
 ```
 
-#### **Terminal 2: Launch Swarm Controller Node**
+### **Terminal 2: Launch Swarm Controller Node**
 ```bash
 source /opt/ros/humble/setup.bash
 cd ~/swarmg_ws
@@ -115,7 +136,7 @@ source install/setup.bash
 ros2 run swarm_control swarm_controller_node
 ```
 
-#### **Terminal 3: Launch RViz2 Telemetry Viewer**
+### **Terminal 3: Launch RViz2 Telemetry Viewer**
 ```bash
 source /opt/ros/humble/setup.bash
 cd ~/swarmg_ws
@@ -123,9 +144,7 @@ source install/setup.bash
 rviz2 -d src/swarm_control/rviz/swarm_view.rviz
 ```
 
----
-
-### 🕹️ Terminal 4: Interactive Mission Commands & Formations
+### 🕹️ **Terminal 4: Interactive Mission Commands & Formations**
 
 #### **Task 1: Dynamic Formation Morphing**
 
@@ -165,7 +184,7 @@ rviz2 -d src/swarm_control/rviz/swarm_view.rviz
 
 ## 🧪 Automated Testing
 
-Run the comprehensive unit & trajectory behavior tests:
+Run the comprehensive unit & trajectory behavior tests (11 automated tests):
 ```bash
 source /opt/ros/humble/setup.bash
 cd ~/swarmg_ws
@@ -183,7 +202,7 @@ python3 src/swarm_control/test/test_swarm_behaviors.py -v
 | `/{rid}/scan` | `sensor_msgs/msg/LaserScan` | Sub | 360° LiDAR range data for APF obstacle avoidance |
 | `/{rid}/cmd_vel` | `geometry_msgs/msg/Twist` | Pub | Kinematic velocity commands per robot |
 | `/goal_pose` | `geometry_msgs/msg/PoseStamped` | Sub | Swarm target coordinate destination |
-| `/swarm_visualizations` | `visualization_msgs/msg/MarkerArray` | Pub | RViz markers for centroid, slots, slots-links, IDs |
+| `/swarm_visualizations` | `visualization_msgs/msg/MarkerArray` | Pub | RViz markers for centroid, slots, slots-links, IDs, heading arrows |
 | `/mode_line` | `std_srvs/srv/Empty` | Srv | Trigger Line formation |
 | `/mode_triangle` | `std_srvs/srv/Empty` | Srv | Trigger Triangle formation |
 | `/mode_square` | `std_srvs/srv/Empty` | Srv | Trigger Square formation |
