@@ -49,9 +49,30 @@ def generate_launch_description():
         'model.sdf'
     )
 
+    urdf_file = os.path.join(
+        '/opt/ros/humble/share/turtlebot3_description/urdf',
+        f'turtlebot3_{turtlebot3_model}.urdf'
+    )
+    with open(urdf_file, 'r') as infp:
+        robot_desc = infp.read()
+
     for robot in robots:
         namespace = robot['name']
         
+        # Robot state publisher to publish 3D URDF model for RViz
+        rsp_node = Node(
+            package='robot_state_publisher',
+            executable='robot_state_publisher',
+            name=f'rsp_{namespace}',
+            namespace=namespace,
+            output='screen',
+            parameters=[{
+                'robot_description': robot_desc,
+                'use_sim_time': True,
+                'frame_prefix': f'{namespace}/'
+            }]
+        )
+
         # Gazebo Entity Spawner node bound to specific namespace
         spawn_robot = Node(
             package='gazebo_ros',
@@ -78,6 +99,7 @@ def generate_launch_description():
             output='screen'
         )
 
+        ld.add_action(rsp_node)
         ld.add_action(spawn_robot)
         ld.add_action(static_tf)
 
