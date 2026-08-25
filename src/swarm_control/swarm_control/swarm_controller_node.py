@@ -165,7 +165,16 @@ class SwarmControllerNode(Node):
         vec_to_goal = np.array([self.goal_x, self.goal_y]) - swarm_center
         formation_heading = math.atan2(vec_to_goal[1], vec_to_goal[0]) if np.linalg.norm(vec_to_goal) > 0.1 else 0.0
         
-        target_reference = swarm_center if (self.mode < 6) else np.array([self.goal_x, self.goal_y])
+        target_reference = np.array([self.goal_x, self.goal_y])
+        
+        # Smart Swarm Dispersion Monitoring & Adaptive Pacing Engine
+        dists_to_center = [np.linalg.norm(self.positions[rid] - swarm_center) for rid in self.robot_ids]
+        max_dist_to_center = max(dists_to_center) if dists_to_center else 0.0
+        
+        # Adaptive Pacing: If any straggler is > 2.0m from centroid, scale down speed of leading robots
+        pacing_factor = 1.0
+        if max_dist_to_center > 2.0:
+            pacing_factor = max(0.25, 1.0 - (max_dist_to_center - 2.0) / 2.0)
         
         if self.mode in [2, 3, 4, 5, 6, 7]:
             slots = self.generate_formation_slots(target_reference[0], target_reference[1], formation_heading)
@@ -177,6 +186,7 @@ class SwarmControllerNode(Node):
         for rid in self.robot_ids:
             p_i = self.positions[rid]
             heading_i = self.headings[rid]
+            dist_to_center = np.linalg.norm(p_i - swarm_center)
             
             # 1. Compute Reynolds Swarm Potentials
             v_sep, v_alg, v_coh = np.array([0.0, 0.0]), np.array([0.0, 0.0]), np.array([0.0, 0.0])
@@ -232,14 +242,23 @@ class SwarmControllerNode(Node):
                 if norm_obs > 2.0:
                     v_obs = (v_obs / norm_obs) * 2.0
 
+            # 4. Containment Pull Vector for Separated / Straggling Robots
+            v_contain = np.array([0.0, 0.0])
+            w_contain = 0.0
+            if dist_to_center > 2.2:
+                v_contain = swarm_center - p_i
+                if np.linalg.norm(v_contain) > 0.001:
+                    v_contain /= np.linalg.norm(v_contain)
+                w_contain = 3.0
+
             # Apply runtime balancing parameters profiles weights
             w_s = self.w_separation if self.mode != 1 else 2.5
             w_a = self.w_alignment if self.mode == 1 else 0.2
-            w_c = self.w_cohesion if self.mode == 1 else 0.1
+            w_c = (self.w_cohesion + 1.5) if dist_to_center > 2.0 else (self.w_cohesion if self.mode == 1 else 0.1)
             w_g = self.w_goal if self.mode in [2, 3, 4, 5, 6, 7] else 0.0
             w_o = self.w_obstacle  # Always active in ALL operational profiles
             
-            v_total = (w_s * v_sep) + (w_a * v_alg) + (w_c * v_coh) + (w_g * v_goal) + (w_o * v_obs)
+            v_total = (w_s * v_sep) + (w_a * v_alg) + (w_c * v_coh) + (w_g * v_goal) + (w_o * v_obs) + (w_contain * v_contain)
             
             # Map down control potentials vector to specific twist fields formats
             twist = Twist()
@@ -253,7 +272,10 @@ class SwarmControllerNode(Node):
                     twist.linear.x = 0.02
                     twist.angular.z = 1.0 * np.sign(yaw_error)
                 else:
-                    twist.linear.x = min(0.16, 0.4 * norm_v * math.cos(yaw_error))
+                    if dist_to_center <= 2.0:
+                        twist.linear.x = min(0.16, 0.4 * norm_v * math.cos(yaw_error)) * pacing_factor
+                    else:
+                        twist.linear.x = min(0.18, 0.4 * norm_v * math.cos(yaw_error))
                     twist.angular.z = 1.3 * yaw_error
             else:
                 twist.linear.x = 0.0

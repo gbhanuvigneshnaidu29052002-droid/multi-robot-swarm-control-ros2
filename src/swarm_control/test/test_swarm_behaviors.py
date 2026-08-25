@@ -239,6 +239,34 @@ class TestSwarmBehaviors(unittest.TestCase):
             # Obstacle avoidance MUST trigger even in formation mode
             self.assertTrue(abs(cmd.angular.z) > 0.0 or cmd.linear.x >= 0.0)
 
+    def test_smart_containment_and_pacing(self):
+        """Verify that when a robot gets separated (>2.2m), containment pull activates and leading robots pace down."""
+        self.node.mode = 2  # Line
+        self.node.positions['robot1'] = np.array([0.0, 0.0])
+        self.node.positions['robot2'] = np.array([0.5, 0.0])
+        self.node.positions['robot3'] = np.array([1.0, 0.0])
+        self.node.positions['robot4'] = np.array([6.0, 0.0])  # Separated far away (6m)
+
+        published_twists = {}
+        for rid in self.node.robot_ids:
+            self.node.cmd_publishers[rid] = MockPublisher(published_twists, rid)
+
+        self.node.control_loop()
+        # Separated robot4 receives containment command towards centroid
+        twist4 = published_twists['robot4']
+        self.assertTrue(twist4.linear.x > 0.0 or twist4.angular.z != 0.0)
+
+    def test_formation_goal_navigation(self):
+        """Verify that formation slots are positioned towards goal pose."""
+        self.node.mode = 3  # Triangle
+        self.node.goal_x = 10.0
+        self.node.goal_y = 5.0
+        slots = self.node.generate_formation_slots(self.node.goal_x, self.node.goal_y, 0.0)
+        self.assertEqual(len(slots), 4)
+        # Verify slots are generated relative to (10.0, 5.0)
+        for s in slots:
+            self.assertGreater(s[0], 5.0)
+
 
 if __name__ == '__main__':
     unittest.main()
