@@ -48,16 +48,19 @@ $$\theta_{\text{form}} = \text{atan2}\left(y_{\text{goal}} - y_{\text{center}}, 
 For $N$ robots with heading $\theta$, slot offsets are calculated as:
 
 - **Line Formation ($M=2$)**:
-  $$\mathbf{S}_i = \begin{bmatrix} x_{\text{goal}} - o_i \sin(\theta) \\\\ y_{\text{goal}} + o_i \cos(\theta) \end{bmatrix}, \quad o_i = \left(i - \frac{N-1}{2}\right) \cdot d_{\text{spacing}}$$
+
+$$\mathbf{S}_i = \begin{bmatrix} x_{\text{goal}} - o_i \sin(\theta) \\ y_{\text{goal}} + o_i \cos(\theta) \end{bmatrix}, \quad o_i = \left(i - \frac{N-1}{2}\right) \cdot d_{\text{spacing}}$$
 
 - **Triangle/Vee Formation ($M=3$)**:
   Leader slot at apex $(1.2\cos\theta, 1.2\sin\theta)$, wing slots at $(-0.6\cos\theta \mp 0.9\sin\theta, -0.6\sin\theta \pm 0.9\cos\theta)$, and tail slot at $(-1.2\cos\theta, -1.2\sin\theta)$.
 
 - **Square Formation ($M=4$)**:
-  $$\mathbf{S}_i = \begin{bmatrix} x_{\text{goal}} + dx_i \cos(\theta) - dy_i \sin(\theta) \\\\ y_{\text{goal}} + dx_i \sin(\theta) + dy_i \cos(\theta) \end{bmatrix}, \quad (dx_i, dy_i) \in \{(-d,-d), (d,-d), (d,d), (-d,d)\}$$
+
+$$\mathbf{S}_i = \begin{bmatrix} x_{\text{goal}} + dx_i \cos(\theta) - dy_i \sin(\theta) \\ y_{\text{goal}} + dx_i \sin(\theta) + dy_i \cos(\theta) \end{bmatrix}, \quad (dx_i, dy_i) \in \{(-d,-d), (d,-d), (d,d), (-d,d)\}$$
 
 - **Circle Formation ($M=5$)**:
-  $$\mathbf{S}_i = \begin{bmatrix} x_{\text{goal}} + R \cos\left(\theta + \frac{2\pi i}{N}\right) \\\\ y_{\text{goal}} + R \sin\left(\theta + \frac{2\pi i}{N}\right) \end{bmatrix}$$
+
+$$\mathbf{S}_i = \begin{bmatrix} x_{\text{goal}} + R \cos\left(\theta + \frac{2\pi i}{N}\right) \\ y_{\text{goal}} + R \sin\left(\theta + \frac{2\pi i}{N}\right) \end{bmatrix}$$
 
 ---
 
@@ -67,19 +70,19 @@ To ensure the swarm acts intelligently and **never loses an agent or moves out o
 1. **Swarm Dispersion Monitoring**:
    Calculates the maximum distance of any robot to the centroid:
 
-   $$d_{\text{max}} = \max_{i \in \{1..N\}} \|\mathbf{p}_i - \mathbf{p}_{\text{center}}\|$$
+$$d_{\text{max}} = \max_{i \in \{1..N\}} \|\mathbf{p}_i - \mathbf{p}_{\text{center}}\|$$
 
 2. **Adaptive Pacing Factor ($\gamma_{\text{pace}}$)**:
    If $d_{\text{max}} > 2.0\text{ m}$ (a robot is lagging behind due to obstacles or distance), leading robots scale down their forward speed:
 
-   $$\gamma_{\text{pace}} = \max\left(0.25, \, 1.0 - \frac{d_{\text{max}} - 2.0}{2.0}\right)$$
+$$\gamma_{\text{pace}} = \max\left(0.25, \, 1.0 - \frac{d_{\text{max}} - 2.0}{2.0}\right)$$
 
    Leading robots slow down to wait for stragglers, while stragglers maintain full velocity to rejoin the formation.
 
 3. **Global Containment Vector ($\mathbf{v}_{\text{contain}}$)**:
    If any agent drifts beyond $d_{\text{range}} = 2.2\text{ m}$ from the swarm centroid, an emergency containment pull vector activates:
 
-   $$\mathbf{v}_{\text{contain}} = \frac{\mathbf{p}_{\text{center}} - \mathbf{p}_i}{\|\mathbf{p}_{\text{center}} - \mathbf{p}_i\|}, \quad w_{\text{contain}} = 3.0$$
+$$\mathbf{v}_{\text{contain}} = \frac{\mathbf{p}_{\text{center}} - \mathbf{p}_i}{\|\mathbf{p}_{\text{center}} - \mathbf{p}_i\|}, \quad w_{\text{contain}} = 3.0$$
 
    This guarantees that no robot ever disconnects from the swarm interaction radius.
 
@@ -88,7 +91,7 @@ To ensure the swarm acts intelligently and **never loses an agent or moves out o
 ### 3. Continuous Khatib Potential Field Obstacle Avoidance
 Obstacle avoidance is **continuously active across ALL modes**. LiDAR range points $r(\theta)$ within trigger threshold $d_{\text{obs}} = 0.55\text{ m}$ generate repulsive vectors:
 
-$$\mathbf{v}_{\text{obs}} = \sum_{r < d_{\text{obs}}} \left( \frac{1}{r} - \frac{1}{d_{\text{obs}}} \right) \frac{1}{r^2} \begin{bmatrix} -\cos(\theta_i + \theta) \\\\ -\sin(\theta_i + \theta) \end{bmatrix}$$
+$$\mathbf{v}_{\text{obs}} = \sum_{r < d_{\text{obs}}} \left( \frac{1}{r} - \frac{1}{d_{\text{obs}}} \right) \frac{1}{r^2} \begin{bmatrix} -\cos(\theta_i + \theta) \\ -\sin(\theta_i + \theta) \end{bmatrix}$$
 
 - **Ray Density Normalization**: Scans with multiple trigger rays are density-normalized to prevent force magnitude explosions.
 - **Shape Restoration**: Goal slot attraction $\mathbf{v}_{\text{goal}}$ remains active alongside $\mathbf{v}_{\text{obs}}$, ensuring that once an obstacle is passed, robots smoothly return to their assigned shape slots.
@@ -104,7 +107,7 @@ $$\mathbf{v}_{\text{total}} = w_s \mathbf{v}_{\text{sep}} + w_a \mathbf{v}_{\tex
 Desired heading angle $\psi_d = \text{atan2}(v_{\text{total}, y}, v_{\text{total}, x})$ generates heading error $e_{\psi} = \text{atan2}(\sin(\psi_d - \theta_i), \cos(\psi_d - \theta_i))$.
 
 $$\begin{cases} 
-v_x = 0.02, \quad \omega_z = 1.0 \cdot \text{sgn}(e_{\psi}) & \text{if } |e_{\psi}| > 0.65 \text{ rad} \\\\
+v_x = 0.02, \quad \omega_z = 1.0 \cdot \text{sgn}(e_{\psi}) & \text{if } |e_{\psi}| > 0.65 \text{ rad} \\
 v_x = \min(0.16, 0.4 \|\mathbf{v}_{\text{total}}\| \cos(e_{\psi})) \cdot \gamma_{\text{pace}}, \quad \omega_z = 1.3 e_{\psi} & \text{otherwise}
 \end{cases}$$
 
