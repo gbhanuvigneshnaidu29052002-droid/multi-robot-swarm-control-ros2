@@ -1,0 +1,19 @@
+# ROS 2 Build Artifacts
+build/
+install/
+log/
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+
+# IDEs & System Files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

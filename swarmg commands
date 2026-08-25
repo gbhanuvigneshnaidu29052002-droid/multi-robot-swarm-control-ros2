@@ -1,0 +1,43 @@
+ros2 launch ~/swarmg_ws/src/swarm_control/launch/swarm_simulation.launch.py
+
+source /opt/ros/humble/setup.bash
+cd ~/swarmg_ws
+source install/setup.bash
+
+# Run the controller script node
+ros2 run swarm_control swarm_controller_node
+
+
+Terminal 1 
+
+export TURTLEBOT3_MODEL=burger
+ros2 launch ~/swarmg_ws/src/swarm_control/launch/swarm_simulation.launch.py
+
+Terminal 2 
+
+python3 ~/swarmg_ws/src/swarm_control/swarm_control/swarm_controller_node.py
+
+terminal 3
+
+rviz2 -d ~/swarmg_ws/src/swarm_control/rviz/swarm_view.rviz
+
+
+terminal 4 
+task 1
+ros2 service call /mode_triangle std_srvs/srv/Empty {}
+
+ros2 service call /mode_line std_srvs/srv/Empty {}
+
+ros2 service call /mode_square std_srvs/srv/Empty {}
+
+ros2 service call /mode_circle std_srvs/srv/Empty {}
+
+ros2 service call /mode_flocking std_srvs/srv/Empty {}
+
+
+task 2
+# 1. Turn on Obstacle-Aware Potential Field tracking
+ros2 service call /mode_obstacle_goal std_srvs/srv/Empty {}
+
+# 2. Push a navigation goal past the green blocks
+ros2 topic pub --once /goal_pose geometry_msgs/msg/PoseStamped "{header: {stamp: {sec: 0, nanosec: 0}, frame_id: 'robot1/odom'}, pose: {position: {x: 5.0, y: 4.0, z: 0.0}, orientation: {w: 1.0}}}"
