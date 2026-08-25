@@ -15,7 +15,7 @@ setup(
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
         (os.path.join('share', package_name, 'worlds'), glob('worlds/*.world')),
         (os.path.join('share', package_name, 'rviz'), glob('rviz/*.rviz')),
-        (os.path.join('lib', package_name), ['swarm_control/swarm_controller_node.py']),
+        (os.path.join('lib', package_name), ['swarm_control/swarm_controller_node.py', 'swarm_control/swarm_controller_node']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,

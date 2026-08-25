@@ -40,4 +40,4 @@ task 2
 ros2 service call /mode_obstacle_goal std_srvs/srv/Empty {}
 
 # 2. Push a navigation goal past the green blocks
-ros2 topic pub --once /goal_pose geometry_msgs/msg/PoseStamped "{header: {stamp: {sec: 0, nanosec: 0}, frame_id: 'robot1/odom'}, pose: {position: {x: 5.0, y: 4.0, z: 0.0}, orientation: {w: 1.0}}}"
+ros2 topic pub --once /goal_pose geometry_msgs/msg/PoseStamped "{header: {stamp: {sec: 0, nanosec: 0}, frame_id: 'map'}, pose: {position: {x: 5.0, y: 4.0, z: 0.0}, orientation: {w: 1.0}}}"
