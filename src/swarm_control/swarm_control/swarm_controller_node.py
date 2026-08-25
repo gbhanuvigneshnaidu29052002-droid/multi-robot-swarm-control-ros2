@@ -260,10 +260,11 @@ class SwarmControllerNode(Node):
         array = MarkerArray()
         now = self.get_clock().now().to_msg()
         
-        # Explicitly construct an authorized Header submessage
+        # Explicitly construct an authorized Header submessage (stamp 0 tells RViz to always render at latest transform)
         msg_header = Header()
         msg_header.frame_id = 'map'
-        msg_header.stamp = now
+        msg_header.stamp.sec = 0
+        msg_header.stamp.nanosec = 0
         
         # Center tracking node configuration
         mc = Marker(header=msg_header, ns='metrics', id=0, type=Marker.SPHERE, action=Marker.ADD)

@@ -49,12 +49,13 @@ def generate_launch_description():
         'model.sdf'
     )
 
+    import xacro
     urdf_file = os.path.join(
         '/opt/ros/humble/share/turtlebot3_description/urdf',
         f'turtlebot3_{turtlebot3_model}.urdf'
     )
-    with open(urdf_file, 'r') as infp:
-        robot_desc = infp.read()
+    doc = xacro.process_file(urdf_file, mappings={'namespace': ''})
+    robot_desc = doc.toxml()
 
     for robot in robots:
         namespace = robot['name']
