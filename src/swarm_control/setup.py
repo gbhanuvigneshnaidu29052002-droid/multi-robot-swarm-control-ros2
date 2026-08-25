@@ -7,13 +7,15 @@ package_name = 'swarm_control'
 setup(
     name=package_name,
     version='1.0.0',
-    packages=find_packages(exclude=['test']),
+    packages=['swarm_control'],
+    package_dir={'': 'src'} if os.path.exists('src') else {'': '.'},
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
         (os.path.join('share', package_name, 'worlds'), glob('worlds/*.world')),
         (os.path.join('share', package_name, 'rviz'), glob('rviz/*.rviz')),
+        (os.path.join('lib', package_name), ['swarm_control/swarm_controller_node.py']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
