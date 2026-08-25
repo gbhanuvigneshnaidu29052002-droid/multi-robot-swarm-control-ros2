@@ -12,35 +12,15 @@ Visualization Manager:
     - Class: rviz_default_plugins/MarkerArray
       Enabled: true
       Marker Topic: /swarm_visualizations
-      Name: RobotMarkers
-    - Class: rviz_default_plugins/RobotModel
-      Description Topic: /robot1/robot_description
-      Enabled: true
-      Name: Robot_1_Mesh
-      TF Prefix: robot1
-    - Class: rviz_default_plugins/RobotModel
-      Description Topic: /robot2/robot_description
-      Enabled: true
-      Name: Robot_2_Mesh
-      TF Prefix: robot2
-    - Class: rviz_default_plugins/RobotModel
-      Description Topic: /robot3/robot_description
-      Enabled: true
-      Name: Robot_3_Mesh
-      TF Prefix: robot3
-    - Class: rviz_default_plugins/RobotModel
-      Description Topic: /robot4/robot_description
-      Enabled: true
-      Name: Robot_4_Mesh
-      TF Prefix: robot4
+      Name: SwarmVisualizations
   Global Options:
-    Background Color: 48; 48; 48
+    Background Color: 38; 38; 42
     Fixed Frame: map
   Name: root
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 12.0
+      Distance: 10.0
       Focal Point: {x: 2.0, y: 2.0, z: 0.0}
-      Pitch: 1.1
-      Yaw: 3.9
+      Pitch: 1.05
+      Yaw: 3.92

@@ -288,10 +288,31 @@ class SwarmControllerNode(Node):
             ms.color.r, ms.color.g, ms.color.b, ms.color.a = 0.0, 1.0, 0.0, 0.7
             array.markers.append(ms)
 
-        # Assign tags and connector strips
+        # Assign robot 3D bodies, heading arrows, tags and connector strips
         for idx, rid in enumerate(self.robot_ids):
+            rx, ry = float(self.positions[rid][0]), float(self.positions[rid][1])
+            heading = float(self.headings[rid])
+
+            # Robot 3D Body disc
+            mb = Marker(header=msg_header, ns='robots', id=idx, type=Marker.CYLINDER, action=Marker.ADD)
+            mb.pose.position.x, mb.pose.position.y, mb.pose.position.z = rx, ry, 0.08
+            mb.scale.x, mb.scale.y, mb.scale.z = 0.28, 0.28, 0.12
+            mb.color.r, mb.color.g, mb.color.b, mb.color.a = 0.1, 0.7, 0.9, 0.95
+            array.markers.append(mb)
+
+            # Robot heading orientation arrow
+            ma = Marker(header=msg_header, ns='headings', id=idx, type=Marker.ARROW, action=Marker.ADD)
+            ma.pose.position.x, ma.pose.position.y, ma.pose.position.z = rx, ry, 0.14
+            # Quaternion for 2D yaw rotation
+            ma.pose.orientation.z = math.sin(heading / 2.0)
+            ma.pose.orientation.w = math.cos(heading / 2.0)
+            ma.scale.x, ma.scale.y, ma.scale.z = 0.35, 0.06, 0.06
+            ma.color.r, ma.color.g, ma.color.b, ma.color.a = 1.0, 0.3, 0.1, 1.0
+            array.markers.append(ma)
+
+            # Text ID label above robot
             mt = Marker(header=msg_header, ns='labels', id=idx, type=Marker.TEXT_VIEW_FACING, action=Marker.ADD)
-            mt.pose.position.x, mt.pose.position.y, mt.pose.position.z = float(self.positions[rid][0]), float(self.positions[rid][1]), 0.4
+            mt.pose.position.x, mt.pose.position.y, mt.pose.position.z = rx, ry, 0.35
             mt.scale.x, mt.scale.y, mt.scale.z = 0.2, 0.2, 0.2
             mt.text = f"ID:{rid[-1]}"
             mt.color.r, mt.color.g, mt.color.b, mt.color.a = 1.0, 1.0, 1.0, 1.0
@@ -301,7 +322,7 @@ class SwarmControllerNode(Node):
                 ml = Marker(header=msg_header, ns='lines', id=idx, type=Marker.LINE_STRIP, action=Marker.ADD)
                 ml.scale.x = 0.02
                 ml.color.r, ml.color.g, ml.color.b, ml.color.a = 1.0, 0.5, 0.0, 0.6
-                ml.points.append(Point(x=float(self.positions[rid][0]), y=float(self.positions[rid][1]), z=0.02))
+                ml.points.append(Point(x=rx, y=ry, z=0.02))
                 ml.points.append(Point(x=float(slots[assignments[rid]][0]), y=float(slots[assignments[rid]][1]), z=0.02))
                 array.markers.append(ml)
 
