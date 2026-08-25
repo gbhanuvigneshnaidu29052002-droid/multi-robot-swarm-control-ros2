@@ -209,27 +209,35 @@ class SwarmControllerNode(Node):
                 if np.linalg.norm(v_goal) > 0.001:
                     v_goal /= np.linalg.norm(v_goal)
 
-            # 3. Compute Reactive Obstacle Potential field vectors via LiDAR readings
+            # 3. Compute Reactive Obstacle Potential field vectors via LiDAR readings (Always Active)
             v_obs = np.array([0.0, 0.0])
-            if self.mode in [6, 7] and rid in self.scans and len(self.scans[rid]['ranges']) > 0:
+            if rid in self.scans and len(self.scans[rid]['ranges']) > 0:
                 scan_info = self.scans[rid]
                 scan_data = scan_info['ranges']
                 angle_min = scan_info['angle_min']
                 angle_inc = scan_info['angle_increment'] if scan_info['angle_increment'] > 0 else (2.0 * math.pi / max(1, len(scan_data)))
                 
+                obs_count = 0
                 for idx, r in enumerate(scan_data):
                     if math.isnan(r) or math.isinf(r) or r <= 0.0: continue
                     if r < self.d_obs_thresh:
                         angle = heading_i + angle_min + (idx * angle_inc)
                         mag = (1.0 / r - 1.0 / self.d_obs_thresh) / (r ** 2)
                         v_obs += np.array([-math.cos(angle), -math.sin(angle)]) * mag
+                        obs_count += 1
+                
+                if obs_count > 0:
+                    v_obs /= max(1.0, obs_count / 8.0)
+                norm_obs = np.linalg.norm(v_obs)
+                if norm_obs > 2.0:
+                    v_obs = (v_obs / norm_obs) * 2.0
 
             # Apply runtime balancing parameters profiles weights
             w_s = self.w_separation if self.mode != 1 else 2.5
             w_a = self.w_alignment if self.mode == 1 else 0.2
             w_c = self.w_cohesion if self.mode == 1 else 0.1
-            w_g = self.w_goal if self.mode in [2,3,4,5,6,7] else 0.0
-            w_o = self.w_obstacle if self.mode == 7 else 0.0
+            w_g = self.w_goal if self.mode in [2, 3, 4, 5, 6, 7] else 0.0
+            w_o = self.w_obstacle  # Always active in ALL operational profiles
             
             v_total = (w_s * v_sep) + (w_a * v_alg) + (w_c * v_coh) + (w_g * v_goal) + (w_o * v_obs)
             

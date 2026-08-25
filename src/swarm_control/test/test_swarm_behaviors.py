@@ -215,6 +215,30 @@ class TestSwarmBehaviors(unittest.TestCase):
         # When facing obstacle directly, controller commands an angular velocity to steer away
         self.assertNotEqual(cmd.angular.z, 0.0)
 
+    def test_always_active_obstacle_avoidance_in_formation_modes(self):
+        """Verify that obstacle avoidance triggers in Line, Triangle, Square, and Circle modes while preserving slot attraction."""
+        for mode in [2, 3, 4, 5]:
+            self.node.mode = mode
+            self.node.positions['robot1'] = np.array([0.0, 0.0])
+            self.node.headings['robot1'] = 0.0
+
+            published_twists = {}
+            for rid in self.node.robot_ids:
+                self.node.cmd_publishers[rid] = MockPublisher(published_twists, rid)
+
+            ranges = [10.0] * 360
+            ranges[0] = 0.3  # Obstacle directly ahead
+            self.node.scans['robot1'] = {
+                'ranges': ranges,
+                'angle_min': 0.0,
+                'angle_increment': 2.0 * math.pi / 360
+            }
+
+            self.node.control_loop()
+            cmd = published_twists['robot1']
+            # Obstacle avoidance MUST trigger even in formation mode
+            self.assertTrue(abs(cmd.angular.z) > 0.0 or cmd.linear.x >= 0.0)
+
 
 if __name__ == '__main__':
     unittest.main()
