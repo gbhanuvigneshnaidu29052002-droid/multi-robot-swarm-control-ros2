@@ -4,6 +4,8 @@
 [![Gazebo](https://img.shields.io/badge/Gazebo-11-orange.svg)](http://gazebosim.org/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10-yellow.svg)](https://www.python.org/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
 
 A distributed multi-agent swarm robotics and dynamic formation control framework developed for **TurtleBot3** differential-drive mobile robots in **ROS 2 (Humble)** and **Gazebo**.
 
@@ -265,6 +267,15 @@ python3 src/swarm_control/test/test_swarm_behaviors.py -v
 | `/mode_circle` | `std_srvs/srv/Empty` | Srv | Trigger Circle formation |
 | `/mode_flocking` | `std_srvs/srv/Empty` | Srv | Trigger Reynolds flocking |
 | `/mode_obstacle_goal` | `std_srvs/srv/Empty` | Srv | Trigger obstacle-aware APF goal navigation |
+
+---
+
+## 🤝 Contributing & Community
+
+Contributions, algorithms enhancements, and bug reports are welcome!
+- Review our [Contributing Guidelines](CONTRIBUTING.md) for branch workflow, testing steps, and PR expectations.
+- Adhere to the [Code of Conduct](CODE_OF_CONDUCT.md) in all project interactions.
+- Report any security considerations responsibly through our [Security Policy](SECURITY.md).
 
 ---
 
